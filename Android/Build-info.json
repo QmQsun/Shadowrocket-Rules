@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "ruleset_revision": "v20",
-  "upstream_commit": "24b68a123ac4c25239c60370cebd4b90afd5791c",
-  "source_config_sha256": "762cd6270d71b5ba9a5fb276f01b3fbd92b569478a2f8594268fa124e65b1dbb",
+  "upstream_commit": "75e6292aa8f86923be68795a04aa27a030d004a2",
+  "source_config_sha256": "6229b0d338785d04638a3c6c71bb29345d62ef775a37c5ce01c236927e2710e1",
   "inputs": {
     "services_sha256": "4e1f213c356ff3e8b31c6e4e4225385f89bc604d8fd0f35937c9f0255259405d",
     "direct_sha256": "a60d9dfe1f1eaf2ed029c1f71fb3e1779e702bd74bbeaa2dfb694758c51691fe",
@@ -20,9 +20,9 @@
       "sha256": "e344b4840d59bfc05d876cf322097056485a461f549741e0b7acf09b4b8a4362"
     },
     "Ads": {
-      "rules": 50960,
+      "rules": 50657,
       "policy": "REJECT",
-      "sha256": "4c78a79d7f16b0c19d0d0a812d17c7f719b6299493a8afc6d06a31cce5aba32c"
+      "sha256": "c9b0b9dbed42ef3c234f8905d4f2bf7a7f7a98425151c74033d7591ac7b194d1"
     },
     "Services": {
       "rules": 56,
