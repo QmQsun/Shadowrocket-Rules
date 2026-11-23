@@ -78,11 +78,12 @@ class MainlandTests(unittest.TestCase):
     def test_profile_keeps_restrictions_before_narrow_transport_rules(self):
         sections = common.sections(self.output.decode(), ["General", "Rule"])
         rules = common.active(sections["Rule"])
-        self.assertEqual(len(rules), 43)
+        self.assertEqual(len(rules), 49)
         self.assertEqual(rules[-1], "FINAL,PROXY")
         self.assertEqual(sum(x.startswith("FINAL,") for x in rules), 1)
         self.assertTrue(all(common.parse_rule(x)[2] == "REJECT" for x in rules[:40]))
-        self.assertEqual(rules[40:-1], m.TRANSPORT_RULES)
+        self.assertEqual(rules[40:46], m.udp.load()[0])
+        self.assertEqual(rules[46:-1], m.TRANSPORT_RULES)
         self.assertIn("update-url = " + m.UPDATE_URL, sections["General"])
         self.assertEqual(self.info["required_routing_mode"], "config")
         self.assertIs(self.info["proxy_mode_protection"], False)
@@ -96,6 +97,17 @@ class MainlandTests(unittest.TestCase):
                 m.build(self.general, deny)
         with self.assertRaises(common.BuildError):
             m.build(self.general.replace("sr_mainland.conf", "sr_ios_adblock.conf"), self.deny)
+
+    def test_udp_endpoints_reject_without_widening_home_exceptions(self):
+        for address in ("162.159.207.0", "2606:4700:49::", "141.101.90.1", "2a06:98c1:3200::1"):
+            for port in (53, 443, 3478, 5349, 19302):
+                self.assertEqual(common.route(self.rules, ip=address, protocol="UDP", port=port), "REJECT-NO-DROP")
+                self.assertEqual(common.route(self.rules, ip=address, protocol="TCP", port=port), "PROXY")
+        for host in ("cloudflare-cn.com", "sub.cloudflare-cn.com"):
+            for protocol in ("TCP", "UDP"):
+                self.assertEqual(common.route(self.rules, host=host, protocol=protocol, port=3478), "PROXY")
+        for address in ("162.159.207.1", "2606:4700:49::1", "141.101.90.2", "2a06:98c1:3200::2"):
+            self.assertEqual(common.route(self.rules, ip=address, protocol="UDP", port=3478), "PROXY")
 
     def test_validation_failure_preserves_existing_output(self):
         with tempfile.TemporaryDirectory() as directory:

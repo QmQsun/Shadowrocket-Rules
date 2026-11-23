@@ -9,6 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from Scripts import build as common
+from Scripts import udp_protection as udp
 
 OUTPUT = "sr_mainland.conf"
 UPDATE_URL = "https://raw.githubusercontent.com/QmQsun/Shadowrocket-Rules/main/" + OUTPUT
@@ -42,7 +43,9 @@ def build(general_text, deny_text):
     if any(not line.endswith(",no-resolve") for line in lines if line.startswith("IP-CIDR,")):
         raise common.BuildError("IP rules must retain no-resolve")
     transport = [common.parse_rule(line) for line in TRANSPORT_RULES]
-    effective = rules + transport + [("FINAL", "", "PROXY")]
+    udp_lines, udp_info = udp.load()
+    protection = [common.parse_rule(line) for line in udp_lines]
+    effective = rules + protection + transport + [("FINAL", "", "PROXY")]
     for kind, target, _ in domains:
         sample = f"test-{target}.invalid" if kind == "DOMAIN-KEYWORD" else target
         hosts = [sample] + (["sub." + sample] if kind == "DOMAIN-SUFFIX" else [])
@@ -74,16 +77,21 @@ def build(general_text, deny_text):
         "# No account, subscription, node or interception certificate is included.\n\n"
         + general_text.strip() + "\n\n[Rule]\n"
         + "\n".join(lines)
+        + "\n\n# Reviewed UDP endpoint protection (v21).\n"
+        + "\n".join(udp_lines)
         + "\n\n# Narrow transport rules after destination restrictions.\n"
         + "\n".join(TRANSPORT_RULES) + "\nFINAL,PROXY\n"
     ).encode("utf-8")
     info = {
         "schema_version": 1,
+        "ruleset_revision": "v21",
+        "udp_protection": udp_info,
         "source": "Reviewed desktop policy v20 (2026-11-09), with cloudflare-cn.com and 1.1.1.1 proxy exceptions",
         "inputs": {"general_sha256": common.sha256(general_text.encode()),
                    "deny_sha256": common.sha256(deny_text.encode()),
                    "transport_sha256": common.sha256("\n".join(TRANSPORT_RULES).encode())},
-        "rules": {"domain_or_keyword": 37, "ip_networks": 3, "restricted": 40, "transport": 2, "total": 43},
+        "rules": {"domain_or_keyword": 37, "ip_networks": 3, "restricted": 40,
+                  "udp_protection": len(protection), "transport": 2, "total": 43 + len(protection)},
         "output": {"filename": OUTPUT, "sha256": common.sha256(output), "bytes": len(output)},
         "required_routing_mode": "config",
         "proxy_mode_protection": False,

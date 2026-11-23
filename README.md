@@ -4,6 +4,8 @@
 
 Android Clash Meta 版本提供独立的远程规则集合和单 `PROXY` 配置模板，详见 [安卓使用说明](Docs/Android.md)。安卓的节点订阅需保留在设备或私有文件中，不能把 iOS 的 `.conf` 链接直接作为安卓配置导入。
 
+v21 增加三个手机版共用的精确 UDP 端点保护，并修补安卓规则模式下不支持 UDP 的代理被跳过后可能直连的路径。范围、地址核验、语音视频影响及模式限制见 [UDP 保护说明](Docs/UDP-protection.md)。安卓需更新完整配置；两份 iOS 配置仍须使用「配置」模式。
+
 ## 配置地址
 
 ```text
@@ -53,6 +55,7 @@ python Scripts/build.py --upstream-file Upstream/Original-20261026.conf --upstre
 | `Rules/Overrides.list` | 优先于上游的本地规则 |
 | `Rules/iOS-only.list` | 只加入 iOS 成品的补充规则，不导出到安卓或大陆版 |
 | `Rules/Android-extra.list` | 安卓独立补充规则，导出为 Mihomo 规则集合 |
+| `Rules/UDP-protection.list` | 三个平台共用的精确 UDP 端点拒绝条件 |
 | `Scripts/build.py` | 固定版本下载、合并及验证 |
 | `Scripts/build_ios_extra.py` | 安卓导出后为 iOS 成品加入专用补充规则 |
 | `Tests/` | 真实快照、路由边界及失败保留测试 |

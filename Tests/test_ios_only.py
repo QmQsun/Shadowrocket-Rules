@@ -75,7 +75,7 @@ class IOSOnlyTests(unittest.TestCase):
                                          base.route(self.before_rules, host=name, protocol=protocol))
 
     def test_shared_rules_dns_and_rewrite_are_unchanged(self):
-        self.assertEqual(self.after_rules[20:], self.before_rules)
+        self.assertEqual(self.after_rules[26:], self.before_rules)
         for section in ("General", "URL Rewrite"):
             self.assertEqual(self.before_sections[section], self.after_sections[section])
         self.assertEqual(self.info["inputs"], self.shared_info["inputs"])
@@ -83,7 +83,7 @@ class IOSOnlyTests(unittest.TestCase):
         self.assertEqual(self.info["shared_output"], self.shared_info["output"])
         self.assertEqual(self.info["shared_rules"], self.shared_info["rules"])
         self.assertEqual(self.info["output"]["sha256"], base.sha256(self.output))
-        self.assertEqual(self.info["rules"]["custom"], 91)
+        self.assertEqual(self.info["rules"]["custom"], 97)
         self.assertEqual(self.info["rules"]["ios_only"], 20)
 
     def test_android_payloads_do_not_inherit_ios_additions(self):
@@ -95,6 +95,15 @@ class IOSOnlyTests(unittest.TestCase):
         for filename in before:
             if filename != "Build-info.json":
                 self.assertEqual(before[filename], after[filename], filename)
+
+    def test_udp_endpoint_overlay_wins_before_proxy_and_default_direct(self):
+        targets = [{"host": x} for x in ("stun.cloudflare.com", "turn.cloudflare.com")]
+        targets += [{"ip": x} for x in ("162.159.207.0", "2606:4700:49::", "141.101.90.1", "2a06:98c1:3200::1")]
+        for target in targets:
+            for port in (53, 443, 3478, 5349):
+                self.assertEqual(base.route(self.after_rules, **target, protocol="UDP", port=port), "REJECT-NO-DROP")
+                self.assertEqual(base.route(self.after_rules, **target, protocol="TCP", port=port),
+                                 base.route(self.before_rules, **target, protocol="TCP", port=port))
 
     def test_overlay_is_idempotent_and_rejects_unreviewed_inputs(self):
         self.assertEqual(ios.build(self.output, self.info, self.extra), (self.output, self.info))

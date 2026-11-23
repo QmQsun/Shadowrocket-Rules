@@ -8,6 +8,8 @@ https://raw.githubusercontent.com/QmQsun/Shadowrocket-Rules/main/sr_mainland.con
 
 **必须使用 Shadowrocket「全局路由 → 配置」。选「代理」时不能依赖这份黑名单。**
 
+v21 保留原有 40 条目的地限制，增加 6 条精确 UDP 端点条件，连同两条传输规则和 FINAL 共 49 条。新增条件覆盖已核实 STUN/TURN 的域名和单独 IPv4/IPv6 地址，不扩大到整段 Cloudflare 网段。地址来源及影响见 [UDP 保护说明](../Docs/UDP-protection.md)。
+
 本配置拒绝已审阅清单中的目标，其余被 Shadowrocket 接管的流量通过 `FINAL,PROXY` 使用首页选定的节点。节点需要自己选择，并不会自动识别或自动切换到大陆线路。此文件不含账号、订阅或节点信息。
 
 ## 导入和切换

@@ -1,5 +1,12 @@
 {
   "schema_version": 1,
+  "ruleset_revision": "v21",
+  "udp_protection": {
+    "source": "Rules/UDP-protection.list",
+    "sha256": "caa1d513bfbc01c8271c371e9363f136561eee20c3116949bd40181bdd019fe9",
+    "rules": 6,
+    "reviewed_on": "2026-11-23"
+  },
   "source": "Reviewed desktop policy v20 (2026-11-09), with cloudflare-cn.com and 1.1.1.1 proxy exceptions",
   "inputs": {
     "general_sha256": "7512f5e620bb47bc06c704becec62cfca10665e5a0b5919e68618dcea7ad9cf1",
@@ -10,13 +17,14 @@
     "domain_or_keyword": 37,
     "ip_networks": 3,
     "restricted": 40,
+    "udp_protection": 6,
     "transport": 2,
-    "total": 43
+    "total": 49
   },
   "output": {
     "filename": "sr_mainland.conf",
-    "sha256": "3f48ef65fbe7598772d846c76ff6e02e08fec0b6a5ff74d27a68d67ae68273a3",
-    "bytes": 2523
+    "sha256": "49e794b0f4a8bc000d039760fcff8d23e0daf14bb3cc1f44815e94c912d2c7c4",
+    "bytes": 2998
   },
   "required_routing_mode": "config",
   "proxy_mode_protection": false,

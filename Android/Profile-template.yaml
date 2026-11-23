@@ -73,7 +73,7 @@
       "behavior": "classical",
       "format": "yaml",
       "url": "https://raw.githubusercontent.com/QmQsun/Shadowrocket-Rules/main/Android/Priority-reject.yaml",
-      "path": "./Rules/Priority-reject-v20.yaml",
+      "path": "./Rules/Priority-reject-v21.yaml",
       "interval": 86400,
       "proxy": "PROXY"
     },
@@ -82,7 +82,7 @@
       "behavior": "classical",
       "format": "yaml",
       "url": "https://raw.githubusercontent.com/QmQsun/Shadowrocket-Rules/main/Android/Priority-proxy.yaml",
-      "path": "./Rules/Priority-proxy-v20.yaml",
+      "path": "./Rules/Priority-proxy-v21.yaml",
       "interval": 86400,
       "proxy": "PROXY"
     },
@@ -125,10 +125,13 @@
     "IP-CIDR6,fe80::/10,DIRECT,no-resolve",
     "RULE-SET,Priority-reject,REJECT",
     "RULE-SET,Priority-proxy,PROXY",
+    "AND,((NETWORK,udp),(RULE-SET,Priority-proxy)),REJECT",
     "RULE-SET,Ads,REJECT",
     "RULE-SET,Services,PROXY",
+    "AND,((NETWORK,udp),(RULE-SET,Services)),REJECT",
     "RULE-SET,Direct,DIRECT",
     "GEOIP,CN,DIRECT",
-    "MATCH,PROXY"
+    "MATCH,PROXY",
+    "MATCH,REJECT"
   ]
 }

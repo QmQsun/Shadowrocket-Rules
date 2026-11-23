@@ -1,0 +1,8 @@
+# Reviewed STUN/TURN endpoints, 2026-11-23. Exact hosts and single IPs only.
+# UDP only; TCP and unrelated Cloudflare destinations retain their normal routes.
+AND,((PROTOCOL,UDP),(DOMAIN,stun.cloudflare.com)),REJECT-NO-DROP
+AND,((PROTOCOL,UDP),(DOMAIN,turn.cloudflare.com)),REJECT-NO-DROP
+AND,((PROTOCOL,UDP),(IP-CIDR,162.159.207.0/32,no-resolve)),REJECT-NO-DROP
+AND,((PROTOCOL,UDP),(IP-CIDR,2606:4700:49::/128,no-resolve)),REJECT-NO-DROP
+AND,((PROTOCOL,UDP),(IP-CIDR,141.101.90.1/32,no-resolve)),REJECT-NO-DROP
+AND,((PROTOCOL,UDP),(IP-CIDR,2a06:98c1:3200::1/128,no-resolve)),REJECT-NO-DROP

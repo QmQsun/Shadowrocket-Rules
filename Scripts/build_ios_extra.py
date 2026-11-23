@@ -7,8 +7,10 @@ import sys
 
 if __package__:
     from . import build as base
+    from . import udp_protection as udp
 else:
     import build as base
+    import udp_protection as udp
 
 EXACT_SERVICE_HOSTS = (
     "featuregates.org", "api.statsigcdn.com", "featureassets.org",
@@ -35,15 +37,17 @@ def build(data, info, extra_text):
     if lines != EXPECTED_RULES:
         raise base.BuildError(f"iOS-only rules differ from the reviewed {len(EXPECTED_RULES)}-rule scope")
     extra_hash = base.sha256(extra_text.encode())
+    udp_lines, udp_info = udp.load()
     if "ios_only" in info:
-        if info["ios_only"]["sha256"] != extra_hash:
+        if info["ios_only"]["sha256"] != extra_hash or info.get("udp_protection") != udp_info:
             raise base.BuildError("Rebuild shared inputs before changing iOS-only rules")
         return data, info
     text = data.decode("utf-8")
     sections = base.sections(text, ["General", "Rule", "URL Rewrite"])
     shared = [base.parse_rule(line) for line in base.active(sections["Rule"])]
     extra = [base.parse_rule(line) for line in lines]
-    merged = extra + shared
+    protection = [base.parse_rule(line) for line in udp_lines]
+    merged = protection + extra + shared
     base.validate_final(merged)
     if base.route(merged, ip="1.1.1.1", protocol="TCP", port=443) != "PROXY":
         raise base.BuildError("iOS HTTPS IP route did not win")
@@ -71,15 +75,20 @@ def build(data, info, extra_text):
                 expected = "REJECT-NO-DROP" if protocol == "UDP" and port == 443 else "PROXY"
                 if base.route(merged, ip=address, protocol=protocol, port=port) != expected:
                     raise base.BuildError("iOS supplemental network route did not win")
-    block = ("# BEGIN iOS-only rules\n" + "\n".join(lines)
+    block = ("# BEGIN UDP protection (v21)\n" + "\n".join(udp_lines)
+             + "\n# END UDP protection\n\n"
+             + "# BEGIN iOS-only rules\n" + "\n".join(lines)
              + "\n# END iOS-only rules\n\n")
     output = text.replace("[Rule]\n", "[Rule]\n" + block, 1).encode("utf-8")
     result = copy.deepcopy(info)
     result["shared_output"] = info["output"].copy()
     result["shared_rules"] = info["rules"].copy()
     result["ios_only"] = {"source": "Rules/iOS-only.list", "sha256": extra_hash, "rules": len(extra)}
-    result["rules"]["custom"] += len(extra)
-    result["rules"]["merged"] += len(extra)
+    result["udp_protection"] = udp_info
+    result["ruleset_revision"] = "v21"
+    result["rules"]["custom"] += len(extra) + len(protection)
+    result["rules"]["merged"] += len(extra) + len(protection)
+    result["rules"]["udp_protection"] = len(protection)
     result["rules"]["ios_only"] = len(extra)
     result["output"] = {"filename": base.OUTPUT, "sha256": base.sha256(output), "bytes": len(output)}
     return output, result

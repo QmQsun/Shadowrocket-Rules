@@ -22,7 +22,7 @@ class AndroidTests(unittest.TestCase):
     def test_priority_translation_preserves_scope_and_policy(self):
         reject = json.loads(self.files["Priority-reject.yaml"])["payload"]
         proxy = json.loads(self.files["Priority-proxy.yaml"])["payload"]
-        self.assertEqual(len(reject), 43)
+        self.assertEqual(len(reject), 49)
         self.assertEqual(len(proxy), 48)
         self.assertIn("AND,((NETWORK,udp),(DST-PORT,443),(IP-CIDR6,2607:6bc0::/48,no-resolve))", reject)
         self.assertIn("IP-CIDR6,2607:6bc0::/48,no-resolve", proxy)
@@ -55,7 +55,7 @@ class AndroidTests(unittest.TestCase):
         rules = config["rules"]
         self.assertLess(rules.index("RULE-SET,Priority-proxy,PROXY"), rules.index("RULE-SET,Ads,REJECT"))
         self.assertLess(rules.index("RULE-SET,Ads,REJECT"), rules.index("RULE-SET,Services,PROXY"))
-        self.assertEqual(rules[-2:], ["GEOIP,CN,DIRECT", "MATCH,PROXY"])
+        self.assertEqual(rules[-3:], ["GEOIP,CN,DIRECT", "MATCH,PROXY", "MATCH,REJECT"])
         self.assertFalse(config["ipv6"])
         self.assertTrue(all(x.endswith("#PROXY") for x in config["dns"]["nameserver"]))
         self.assertNotIn("tun", config)
@@ -114,7 +114,7 @@ class AndroidTests(unittest.TestCase):
             self.assertEqual(item["proxy"], "PROXY")
             self.assertEqual(item["interval"], 86400)
         for name in ("Priority-reject", "Priority-proxy"):
-            self.assertEqual(config["rule-providers"][name]["path"], "./Rules/" + name + "-v20.yaml")
+            self.assertEqual(config["rule-providers"][name]["path"], "./Rules/" + name + "-v21.yaml")
 
 
 if __name__ == "__main__":

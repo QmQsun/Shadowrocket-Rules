@@ -10,8 +10,10 @@ from urllib.parse import urlsplit
 
 if __package__:
     from . import build as base
+    from . import udp_protection as udp
 else:
     import build as base
+    import udp_protection as udp
 
 ROOT = base.ROOT
 REMOTE = "https://raw.githubusercontent.com/QmQsun/Shadowrocket-Rules/main/Android/"
@@ -40,13 +42,14 @@ def encode_yaml(value):
 def selector(line):
     """Translate one reviewed selector, omitting the policy for classical providers."""
     kind, target, policy = base.parse_rule(line)
-    if kind in ("AND", "AND-TCP"):
+    if kind in ("AND", "AND-TCP", "AND-UDP"):
         child_kind, child_target = target
         if child_kind == "IP-CIDR":
             child_kind = "IP-CIDR6" if ipaddress.ip_network(child_target).version == 6 else "IP-CIDR"
             child_target += ",no-resolve"
-        protocol = "udp" if kind == "AND" else "tcp"
-        return f"AND,((NETWORK,{protocol}),(DST-PORT,443),({child_kind},{child_target}))"
+        protocol = "tcp" if kind == "AND-TCP" else "udp"
+        port = "" if kind == "AND-UDP" else "(DST-PORT,443),"
+        return f"AND,((NETWORK,{protocol}),{port}({child_kind},{child_target}))"
     if kind == "IP-CIDR":
         kind = "IP-CIDR6" if ipaddress.ip_network(target, strict=False).version == 6 else "IP-CIDR"
         return f"{kind},{target}" + (",no-resolve" if line.endswith(",no-resolve") else "")
@@ -64,8 +67,15 @@ def profile(provider):
     host = urlsplit(provider["url"]).hostname
     if urlsplit(provider["url"]).scheme != "https" or not host:
         raise base.BuildError("Subscription must use an HTTPS URL")
-    rules = LAN_RULES + [f"RULE-SET,{name},{policy}" for name, policy in FILES.items()]
-    rules += ["GEOIP,CN,DIRECT", "MATCH,PROXY"]
+    rules = list(LAN_RULES)
+    for name, policy in FILES.items():
+        rules.append(f"RULE-SET,{name},{policy}")
+        if policy == "PROXY":
+            # A UDP-incompatible node makes Mihomo continue matching rules.
+            # Catch the same targets before any later DIRECT rule can win.
+            rules.append(f"AND,((NETWORK,udp),(RULE-SET,{name})),REJECT")
+    # MATCH,PROXY can itself be skipped for unsupported UDP.
+    rules += ["GEOIP,CN,DIRECT", "MATCH,PROXY", "MATCH,REJECT"]
     return {
         "mixed-port": 7890, "allow-lan": False, "mode": "global", "log-level": "warning",
         "ipv6": False, "profile": {"store-selected": True},
@@ -87,7 +97,7 @@ def profile(provider):
         "rule-providers": {
             name: {"type": "http", "behavior": "classical", "format": "yaml",
                    "url": REMOTE + name + ".yaml",
-                   "path": "./Rules/" + name + ("-v20" if name.startswith("Priority-") else "") + ".yaml",
+                   "path": "./Rules/" + name + ("-v21" if name.startswith("Priority-") else "") + ".yaml",
                    "interval": 86400, "proxy": "PROXY"}
             for name in FILES
         },
@@ -109,13 +119,15 @@ def build(ios_data, ios_info, custom_text, services_text, direct_text, extra_tex
     extra_rules = [base.parse_rule(x) for x in extra_lines]
     ordinary = {(kind, target) for kind, target, policy in extra_rules if policy == "PROXY" and kind != "AND-TCP"}
     tcp = {target for kind, target, policy in extra_rules if kind == "AND-TCP" and policy == "PROXY"}
-    udp = {target for kind, target, policy in extra_rules if kind == "AND" and policy == "REJECT-NO-DROP"}
+    udp_targets = {target for kind, target, policy in extra_rules if kind == "AND" and policy == "REJECT-NO-DROP"}
     if (len(extra_rules) != 20 or len(set(extra_rules)) != 20 or ordinary != EXTRA_PROXY_TARGETS
-            or tcp != {("IP-CIDR", "1.1.1.1/32")} or udp != ordinary | tcp):
+            or tcp != {("IP-CIDR", "1.1.1.1/32")} or udp_targets != ordinary | tcp):
         raise base.BuildError("Android supplemental rules differ from the reviewed v20 scope")
     if any(not line.endswith(",no-resolve") for line in extra_lines if line.startswith("IP-CIDR,")):
         raise base.BuildError("Android supplemental networks must retain no-resolve")
     groups = {name: [] for name in FILES}
+    udp_lines, udp_info = udp.load()
+    groups["Priority-reject"] = [selector(line) for line in udp_lines]
     for line in custom_lines + extra_lines:
         policy = base.parse_rule(line)[2]
         groups["Priority-reject" if policy == "REJECT-NO-DROP" else "Priority-proxy"].append(selector(line))
@@ -135,7 +147,8 @@ def build(ios_data, ios_info, custom_text, services_text, direct_text, extra_tex
     files = {name + ".yaml": encode_yaml({"payload": rules}) for name, rules in groups.items()}
     files["Profile-template.yaml"] = encode_yaml(profile({"url": "https://example.invalid/subscription", "interval": 86400}))
     info = {
-        "schema_version": 1, "ruleset_revision": "v20", "upstream_commit": ios_info["source"]["commit"],
+        "schema_version": 1, "ruleset_revision": "v21", "upstream_commit": ios_info["source"]["commit"],
+        "udp_protection": udp_info,
         "source_config_sha256": base.sha256(ios_data),
         "inputs": {"services_sha256": base.sha256(services_text.encode()),
                    "direct_sha256": base.sha256(direct_text.encode()),

@@ -1,5 +1,11 @@
 {
   "payload": [
+    "AND,((NETWORK,udp),(DOMAIN,stun.cloudflare.com))",
+    "AND,((NETWORK,udp),(DOMAIN,turn.cloudflare.com))",
+    "AND,((NETWORK,udp),(IP-CIDR,162.159.207.0/32,no-resolve))",
+    "AND,((NETWORK,udp),(IP-CIDR6,2606:4700:49::/128,no-resolve))",
+    "AND,((NETWORK,udp),(IP-CIDR,141.101.90.1/32,no-resolve))",
+    "AND,((NETWORK,udp),(IP-CIDR6,2a06:98c1:3200::1/128,no-resolve))",
     "AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN-SUFFIX,claude.ai))",
     "AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN-SUFFIX,claude.com))",
     "AND,((NETWORK,udp),(DST-PORT,443),(DOMAIN,api.anthropic.com))",

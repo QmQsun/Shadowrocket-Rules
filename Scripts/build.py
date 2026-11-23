@@ -70,6 +70,16 @@ def active(lines):
 def parse_rule(line):
     """Return (kind, target, policy); only accept this project's reviewed syntax."""
     if line.startswith("AND,"):
+        udp_match = re.fullmatch(
+            r"AND,\(\(PROTOCOL,UDP\),\((DOMAIN|IP-CIDR),([^(),\s]+)(,no-resolve)?\)\),REJECT-NO-DROP",
+            line,
+        )
+        if udp_match:
+            kind, target, option = udp_match.groups()
+            if (kind == "IP-CIDR") != bool(option):
+                raise BuildError("UDP IP rules require no-resolve; domain rules do not")
+            parse_rule(f"{kind},{target},REJECT" + (option or ""))
+            return "AND-UDP", (kind, target.lower()), "REJECT-NO-DROP"
         tcp_ip_match = re.fullmatch(
             r"AND,\(\(PROTOCOL,TCP\),\(DST-PORT,443\),"
             r"\(IP-CIDR,([^(),\s]+),no-resolve\)\),PROXY",
@@ -140,8 +150,8 @@ def route(rules, host="", ip=None, protocol="TCP", port=443):
     """Evaluate known rules without DNS, SNI inference or native kernel semantics."""
     address = ipaddress.ip_address(ip) if ip else None
     for kind, target, policy in rules:
-        if kind in ("AND", "AND-TCP"):
-            if protocol == ("UDP" if kind == "AND" else "TCP") and port == 443:
+        if kind in ("AND", "AND-TCP", "AND-UDP"):
+            if protocol == ("TCP" if kind == "AND-TCP" else "UDP") and (kind == "AND-UDP" or port == 443):
                 if target[0] == "IP-CIDR":
                     if address is not None and address in ipaddress.ip_network(target[1], strict=False):
                         return policy

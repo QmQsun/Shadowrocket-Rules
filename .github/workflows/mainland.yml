@@ -10,6 +10,8 @@ on:
     paths:
       - 'Mainland/**'
       - 'Scripts/build.py'
+      - 'Scripts/udp_protection.py'
+      - 'Rules/UDP-protection.list'
       - '.github/workflows/mainland.yml'
 
 permissions:
