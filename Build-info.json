@@ -3,40 +3,40 @@
   "source": {
     "repository": "nthack/Shadowrocket-ADBlock-Rules-Easy",
     "branch": "master",
-    "commit": "4f67bc16c1d9f46aa72fa77a1ddf1f0fb383cf38",
-    "committed_at": "2026-11-22T16:00:48Z",
-    "url": "https://raw.githubusercontent.com/nthack/Shadowrocket-ADBlock-Rules-Easy/4f67bc16c1d9f46aa72fa77a1ddf1f0fb383cf38/sr_banlist_ad.conf",
-    "sha256": "47c23219c5a449e112c46b88740a83c2d14cef025714fe60de6163f2719d3ce9",
-    "bytes": 2180730
+    "commit": "86e8c792290310c6e5209b5a8be8508f81a7f29d",
+    "committed_at": "2026-11-29T16:47:45Z",
+    "url": "https://raw.githubusercontent.com/nthack/Shadowrocket-ADBlock-Rules-Easy/86e8c792290310c6e5209b5a8be8508f81a7f29d/sr_banlist_ad.conf",
+    "sha256": "723ae12a13f72545ff6b39c7c59d5c1cddabd456c5932c5a506aed702d48e9b4",
+    "bytes": 2211959
   },
   "inputs": {
     "local_sha256": "f4a04e35ae5faf29c808d0f068278f8c97e7728971c8ee25a88b9bb5f9f9111c",
     "custom_sha256": "704f10d24a2737c7ab6f206667e45e67061843e9c1971bac83639c0f4d45b2af"
   },
   "rules": {
-    "upstream": 55716,
+    "upstream": 56547,
     "custom": 97,
     "removed": 7,
-    "merged": 55806,
+    "merged": 56637,
     "udp_protection": 6,
     "ios_only": 20
   },
   "output": {
     "filename": "sr_ios_adblock.conf",
-    "sha256": "101416c24f1868198893efd24f9ef88eb9624bcc92a560a160adad9c72762c47",
-    "bytes": 2186188
+    "sha256": "be027bf908dc90590cf0575978bcb005c6fe60af5c98fa31ffd3716827f7c07a",
+    "bytes": 2217417
   },
   "validation": "bounded static checks only; iOS verification required",
   "shared_output": {
     "filename": "sr_ios_adblock.conf",
-    "sha256": "6fe933793a1981bb5f7178862852edfc817e35f94e1b8a11bb1435f7431957d1",
-    "bytes": 2184470
+    "sha256": "004cbb21c81e9d78b99faafb4ed357f4c6c5a1ec9140a0a15e4c5296644d1ba8",
+    "bytes": 2215699
   },
   "shared_rules": {
-    "upstream": 55716,
+    "upstream": 56547,
     "custom": 71,
     "removed": 7,
-    "merged": 55780
+    "merged": 56611
   },
   "ios_only": {
     "source": "Rules/iOS-only.list",
