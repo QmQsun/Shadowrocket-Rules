@@ -54,6 +54,7 @@ python Scripts/build.py --upstream-file Upstream/Original-20261026.conf --upstre
 | `Config/Local.conf` | 固定通用设置、更新地址和 URL Rewrite |
 | `Rules/Overrides.list` | 优先于上游的本地规则 |
 | `Rules/iOS-only.list` | 只加入 iOS 成品的补充规则，不导出到安卓或大陆版 |
+| `Rules/iOS-services.list` | 日常 iOS 服务域名代理规则，排在已有规则之后、FINAL 之前 |
 | `Rules/Android-extra.list` | 安卓独立补充规则，导出为 Mihomo 规则集合 |
 | `Rules/UDP-protection.list` | 三个平台共用的精确 UDP 端点拒绝条件 |
 | `Scripts/build.py` | 固定版本下载、合并及验证 |
@@ -67,6 +68,8 @@ python Scripts/build.py --upstream-file Upstream/Original-20261026.conf --upstre
 构建顺序为共享基础配置、安卓导出、iOS 专用补充。iOS 专用层将 `1.1.1.1` 的 TCP 443 交给 `PROXY`、拒绝其 UDP 443；该地址的其他端口保持原规则。另将已审阅的 `153.61.224.0/22` 接入网段及补充服务域名交给 `PROXY`，匹配这些目标的 UDP 443 使用 `REJECT-NO-DROP`。具体选择器见 `Rules/iOS-only.list`。iOS 专用文件不会自动导出到其他平台；安卓补充在 `Rules/Android-extra.list` 独立维护，大陆版在 `Mainland/` 独立维护拒绝目标及允许例外。`Build-info.json` 的 `shared_output` 保留安卓导出所用基础配置的校验信息，`output` 对应最终 iOS 文件。
 
 上游结构、规则类型、策略或数量出现异常会中止构建。当前数量范围为 50,000–80,000，相比上次构建变化超过 10% 也需要人工审阅，不能直接放宽验证绕过失败。
+
+2026-11-30 日常 iOS 补充 `g.page`、`gvt0.com`、`chromium.org`、`go.dev`、`firebase.com`、`firebaseapp.com`、`web.app`、`idx.dev`、`run.app`、`pkg.dev` 的域名后缀代理规则。`Rules/iOS-services.list` 放在已有规则之后、`FINAL,DIRECT` 之前，保留广告拒绝及其他明确规则的优先级，并随每周构建保留。共享托管域名下的第三方项目也会匹配；安卓和大陆版不导入这份清单。
 
 ## 验证与回滚
 

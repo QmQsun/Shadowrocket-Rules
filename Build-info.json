@@ -15,16 +15,17 @@
   },
   "rules": {
     "upstream": 56547,
-    "custom": 97,
+    "custom": 107,
     "removed": 7,
-    "merged": 56637,
+    "merged": 56647,
     "udp_protection": 6,
-    "ios_only": 20
+    "ios_only": 20,
+    "ios_services": 10
   },
   "output": {
     "filename": "sr_ios_adblock.conf",
-    "sha256": "be027bf908dc90590cf0575978bcb005c6fe60af5c98fa31ffd3716827f7c07a",
-    "bytes": 2217417
+    "sha256": "2f92b88356d35814daaf82285a2dce695d1afe41e348c417ff36669d74f81b08",
+    "bytes": 2217803
   },
   "validation": "bounded static checks only; iOS verification required",
   "shared_output": {
@@ -42,6 +43,11 @@
     "source": "Rules/iOS-only.list",
     "sha256": "5960d8635aba8e820a74fc66602a5d5c0ce97af7164ede907f3f6ee0bc571b23",
     "rules": 20
+  },
+  "ios_services": {
+    "source": "Rules/iOS-services.list",
+    "sha256": "798be0a719e4669372834efef787631227f732872fb6f5e2720c0455f35daaa7",
+    "rules": 10
   },
   "udp_protection": {
     "source": "Rules/UDP-protection.list",

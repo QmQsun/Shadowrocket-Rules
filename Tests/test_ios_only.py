@@ -20,8 +20,9 @@ class IOSOnlyTests(unittest.TestCase):
         cls.local = (base.ROOT / "Config/Local.conf").read_text(encoding="utf-8")
         cls.custom = (base.ROOT / "Rules/Overrides.list").read_text(encoding="utf-8")
         cls.extra = (base.ROOT / "Rules/iOS-only.list").read_text(encoding="utf-8")
+        cls.services = (base.ROOT / "Rules/iOS-services.list").read_text(encoding="utf-8")
         cls.shared, cls.shared_info = base.build(cls.source, cls.local, cls.custom, cls.source_info)
-        cls.output, cls.info = ios.build(cls.shared, cls.shared_info, cls.extra)
+        cls.output, cls.info = ios.build(cls.shared, cls.shared_info, cls.extra, cls.services)
         cls.before_sections = base.sections(cls.shared.decode(), ["General", "Rule", "URL Rewrite"])
         cls.after_sections = base.sections(cls.output.decode(), ["General", "Rule", "URL Rewrite"])
         cls.before_rules = [base.parse_rule(x) for x in base.active(cls.before_sections["Rule"])]
@@ -75,7 +76,8 @@ class IOSOnlyTests(unittest.TestCase):
                                          base.route(self.before_rules, host=name, protocol=protocol))
 
     def test_shared_rules_dns_and_rewrite_are_unchanged(self):
-        self.assertEqual(self.after_rules[26:], self.before_rules)
+        self.assertEqual(self.after_rules[26:-11] + self.after_rules[-1:], self.before_rules)
+        base.validate_final(self.after_rules)
         for section in ("General", "URL Rewrite"):
             self.assertEqual(self.before_sections[section], self.after_sections[section])
         self.assertEqual(self.info["inputs"], self.shared_info["inputs"])
@@ -83,8 +85,27 @@ class IOSOnlyTests(unittest.TestCase):
         self.assertEqual(self.info["shared_output"], self.shared_info["output"])
         self.assertEqual(self.info["shared_rules"], self.shared_info["rules"])
         self.assertEqual(self.info["output"]["sha256"], base.sha256(self.output))
-        self.assertEqual(self.info["rules"]["custom"], 97)
+        self.assertEqual(self.info["rules"]["custom"], 107)
         self.assertEqual(self.info["rules"]["ios_only"], 20)
+        self.assertEqual(self.info["rules"]["ios_services"], 10)
+        self.assertEqual(self.info["ios_services"]["sha256"], base.sha256(self.services.encode()))
+
+    def test_service_suffixes_use_proxy_without_matching_lookalikes(self):
+        for suffix in ("g.page", "gvt0.com", "chromium.org", "go.dev", "firebase.com",
+                       "firebaseapp.com", "web.app", "idx.dev", "run.app", "pkg.dev"):
+            for protocol in ("TCP", "UDP"):
+                for host in (suffix, "service." + suffix, "SERVICE." + suffix.upper() + "."):
+                    with self.subTest(host=host, protocol=protocol):
+                        self.assertEqual(base.route(self.after_rules, host=host, protocol=protocol), "PROXY")
+                for host in ("not" + suffix, suffix + ".example"):
+                    self.assertEqual(base.route(self.after_rules, host=host, protocol=protocol),
+                                     base.route(self.before_rules, host=host, protocol=protocol))
+
+    def test_existing_ad_rejection_wins_over_shared_hosting_suffix(self):
+        for host in ("nfts-opensea.web.app", "sub.nfts-opensea.web.app"):
+            for protocol in ("TCP", "UDP"):
+                self.assertEqual(base.route(self.before_rules, host=host, protocol=protocol), "REJECT")
+                self.assertEqual(base.route(self.after_rules, host=host, protocol=protocol), "REJECT")
 
     def test_android_payloads_do_not_inherit_ios_additions(self):
         services = (base.ROOT / "Rules/Android-services.list").read_text(encoding="utf-8")
@@ -106,15 +127,23 @@ class IOSOnlyTests(unittest.TestCase):
                                  base.route(self.before_rules, **target, protocol="TCP", port=port))
 
     def test_overlay_is_idempotent_and_rejects_unreviewed_inputs(self):
-        self.assertEqual(ios.build(self.output, self.info, self.extra), (self.output, self.info))
+        self.assertEqual(ios.build(self.output, self.info, self.extra, self.services), (self.output, self.info))
         for extra in ("", self.extra.replace("DST-PORT,443", "DST-PORT,53", 1),
                       self.extra.replace("1.1.1.1/32", "1.1.1.0/24", 1),
                       self.extra.replace("153.61.224.0/22", "153.61.224.0/21", 1),
                       self.extra.replace("DOMAIN,featuregates.org", "DOMAIN-SUFFIX,featuregates.org", 1)):
             with self.subTest(), self.assertRaises(base.BuildError):
-                ios.build(self.shared, self.shared_info, extra)
+                ios.build(self.shared, self.shared_info, extra, self.services)
         with self.assertRaises(base.BuildError):
-            ios.build(self.shared + b"tampered", self.shared_info, self.extra)
+            ios.build(self.shared + b"tampered", self.shared_info, self.extra, self.services)
+
+    def test_service_scope_changes_require_review_and_shared_rebuild(self):
+        for services in ("", self.services.replace("g.page", "page", 1),
+                         self.services.replace("PROXY", "DIRECT", 1)):
+            with self.subTest(), self.assertRaises(base.BuildError):
+                ios.build(self.shared, self.shared_info, self.extra, services)
+        with self.assertRaises(base.BuildError):
+            ios.build(self.output, self.info, self.extra, self.services + "# changed\n")
 
     def test_recorded_source_rebuild_uses_only_the_pinned_revision(self):
         with tempfile.TemporaryDirectory() as directory:

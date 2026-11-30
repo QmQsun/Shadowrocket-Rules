@@ -1,0 +1,11 @@
+# iOS service routing, after existing rules and before FINAL to preserve ad rejection.
+DOMAIN-SUFFIX,g.page,PROXY
+DOMAIN-SUFFIX,gvt0.com,PROXY
+DOMAIN-SUFFIX,chromium.org,PROXY
+DOMAIN-SUFFIX,go.dev,PROXY
+DOMAIN-SUFFIX,firebase.com,PROXY
+DOMAIN-SUFFIX,firebaseapp.com,PROXY
+DOMAIN-SUFFIX,web.app,PROXY
+DOMAIN-SUFFIX,idx.dev,PROXY
+DOMAIN-SUFFIX,run.app,PROXY
+DOMAIN-SUFFIX,pkg.dev,PROXY
