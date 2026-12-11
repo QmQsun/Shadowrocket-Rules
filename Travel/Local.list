@@ -1,0 +1,9 @@
+# Reviewed mobile routing selectors, 2026-12-11. No credentials.
+IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+IP-CIDR,::1/128,DIRECT,no-resolve
+IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+IP-CIDR,169.254.0.0/16,DIRECT,no-resolve
+IP-CIDR,fc00::/7,DIRECT,no-resolve
+IP-CIDR,fe80::/10,DIRECT,no-resolve

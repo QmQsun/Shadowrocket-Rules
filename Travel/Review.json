@@ -1,0 +1,21 @@
+{
+  "reviewed_on": "2026-12-11",
+  "source": "User-supplied desktop routing rules",
+  "source_rule_count": 486,
+  "source_rules_sha256": "be5b6a1a46be0b4952a4f6a6f4b6412c77c3efa437919cddfff1f939d253daf8",
+  "mobile_rules": {
+    "Local": 8,
+    "Transport": 42,
+    "Service": 154,
+    "Overseas": 197,
+    "Direct": 23
+  },
+  "omitted": {
+    "windows_process": 21,
+    "domestic_udp_443": 2,
+    "desktop_port": 56,
+    "global_udp_443": 1,
+    "replaced_default": 3
+  },
+  "supplemental_service_rules": 21
+}

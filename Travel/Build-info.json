@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "sources": {
+    "gfwlist": {
+      "repository": "gfwlist/gfwlist",
+      "commit": "ed9785b06db17e4d7b3c76224939361422227c1d",
+      "committed_at": "2026-12-04T09:44:29Z",
+      "url": "https://raw.githubusercontent.com/gfwlist/gfwlist/ed9785b06db17e4d7b3c76224939361422227c1d/gfwlist.txt",
+      "sha256": "4917c5853f24b12c74a970137744d2aaa6aa3bbc4f2ea7ab63d5cba4891042df",
+      "license": "LGPL-2.1"
+    },
+    "google_domains": {
+      "url": "https://www.google.com/supported_domains",
+      "sha256": "ba827017007f54b698de62a5e3bb290327c12ddc0f9c88503511725c0baf3c49"
+    }
+  },
+  "inputs": {
+    "Local.list": "8a479ea9431a4c55c50c6dc4b3dec689a22cd866f1ce8400c436571431f6f29b",
+    "Transport.list": "259905f92024e4f5db1d6579c663b17e54e618e7b3c7c0b7e13aeb6b288f1359",
+    "Service.list": "54c668147e07cac3b91987cd5f3b1aab3275755dfef27ca30223005a7b4ee1da",
+    "Overseas.list": "ac7c11c220a8210455209b90a83763888fec506ee71d8ab86ae7dcfede812b53",
+    "Direct.list": "421530e00c8175e9f5947a2c4c2d233dd6045626fefbad1a41fa8640d6f8ae47",
+    "Settings.conf": "0dd90103d33ad45a00301507b17df03eb13024072e3204bf97624a4eb29f1f60",
+    "Review.json": "f36113f59889f8d37b301e548f83a03b4ad0f7555577066777e4645b85750f17"
+  },
+  "udp_protection": {
+    "source": "Rules/UDP-protection.list",
+    "sha256": "caa1d513bfbc01c8271c371e9363f136561eee20c3116949bd40181bdd019fe9",
+    "rules": 6,
+    "reviewed_on": "2026-11-23"
+  },
+  "gfwlist_conversion": {
+    "source_rules": 4468,
+    "direct_rules": 32,
+    "proxy_rules": 4430,
+    "host_scope_expansions": [
+      "|http://www.dmm.com/netgame",
+      "||addons.mozilla.org/*-*/firefox/addon/ublock-origin/*",
+      "||addons.mozilla.org/firefox/downloads/file/*/ublock_origin-*.xpi",
+      "|http://viu.tv/ch/",
+      "|http://viu.tv/encore/",
+      "|http://akademiye.org/ug",
+      "|http://busu.org/news",
+      "|http://e-zone.com.hk/discuz",
+      "|http://old.honeynet.org/scans/scan31/sub/doug_eric/spam_translation.html",
+      "|http://www.skype.com/intl/",
+      "|http://www.skype.com/zh-Hant",
+      "|http://hum*.uchicago.edu/faculty/ywang/history",
+      "|https://w3s.link/ipfs"
+    ],
+    "omitted_complex_direct_exceptions": [
+      "@@/^https?:\\/\\/(?=.*?(2x3|ni5|j5o))[a-z0-9.-]+\\.xn--ngstr-lra8j\\.com$"
+    ]
+  },
+  "google_country_rules": 187,
+  "rule_count": 5062,
+  "output": {
+    "filename": "sr_ios_travel.conf",
+    "sha256": "fbd8ab1ccb42fd7eb46abea35a6ef23dc9534ad190189a4673feb500e00dfffb",
+    "bytes": 187267
+  },
+  "validation": "bounded static checks; native iOS import and device routing not verified"
+}

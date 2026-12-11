@@ -1,0 +1,58 @@
+name: Update mobile travel routing
+
+on:
+  schedule:
+    # Monday 04:37 Asia/Shanghai (UTC+8).
+    - cron: '37 20 * * 0'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Travel/**'
+      - 'Rules/UDP-protection.list'
+      - 'Scripts/udp_protection.py'
+      - 'Scripts/build.py'
+      - '.github/workflows/travel.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shadowrocket-weekly-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Build validated travel profile
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BUILD_EVENT: ${{ github.event_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$BUILD_EVENT" = "push" ]; then
+            python Travel/build.py
+          else
+            python Travel/build.py --refresh
+          fi
+      - name: Test routing and conversion boundaries
+        run: python -m unittest discover -s Travel -p 'test_*.py' -v
+      - name: Publish travel profile only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add sr_ios_travel.conf Travel/Build-info.json Travel/Upstream/gfwlist.txt Travel/Upstream/google-domains.txt Travel/Upstream/Sources.json
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update mobile travel routing sources'
+          git push origin HEAD:main
