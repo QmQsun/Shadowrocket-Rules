@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "ruleset_revision": "v21",
-  "upstream_commit": "42ee581c55dfafc1058fd2f4f59bac7119b2e420",
+  "upstream_commit": "ed585d85256d604c2b6b94dd25f492419094c882",
   "udp_protection": {
     "source": "Rules/UDP-protection.list",
     "sha256": "caa1d513bfbc01c8271c371e9363f136561eee20c3116949bd40181bdd019fe9",
     "rules": 6,
     "reviewed_on": "2026-11-23"
   },
-  "source_config_sha256": "266295baa6644336fd1f57de2ef9ea6f67c5d90d16adc3e299eb57c33391d25f",
+  "source_config_sha256": "08429b3c9e615a6d73e8ba15482deee1fbf5ece2496ffb1be60a9dbf340f13a9",
   "inputs": {
     "services_sha256": "4e1f213c356ff3e8b31c6e4e4225385f89bc604d8fd0f35937c9f0255259405d",
     "direct_sha256": "a60d9dfe1f1eaf2ed029c1f71fb3e1779e702bd74bbeaa2dfb694758c51691fe",
@@ -26,9 +26,9 @@
       "sha256": "e344b4840d59bfc05d876cf322097056485a461f549741e0b7acf09b4b8a4362"
     },
     "Ads": {
-      "rules": 53247,
+      "rules": 53373,
       "policy": "REJECT",
-      "sha256": "9c362577bf2031ce0e4951d78148ed8139b421482c913f92ee3e8b8ebb5c061f"
+      "sha256": "e32a998bd8b69950815d83c40b5ce7e2f6a2eba232b514ba774d38d6e938db2e"
     },
     "Services": {
       "rules": 56,

@@ -3,41 +3,41 @@
   "source": {
     "repository": "nthack/Shadowrocket-ADBlock-Rules-Easy",
     "branch": "master",
-    "commit": "42ee581c55dfafc1058fd2f4f59bac7119b2e420",
-    "committed_at": "2026-12-06T16:52:45Z",
-    "url": "https://raw.githubusercontent.com/nthack/Shadowrocket-ADBlock-Rules-Easy/42ee581c55dfafc1058fd2f4f59bac7119b2e420/sr_banlist_ad.conf",
-    "sha256": "28789399695923260d0d2a9b8a40d445e9997554574a4ccdb93467721c37091a",
-    "bytes": 2270469
+    "commit": "ed585d85256d604c2b6b94dd25f492419094c882",
+    "committed_at": "2026-12-14T06:09:59Z",
+    "url": "https://raw.githubusercontent.com/nthack/Shadowrocket-ADBlock-Rules-Easy/ed585d85256d604c2b6b94dd25f492419094c882/sr_banlist_ad.conf",
+    "sha256": "c3342347f06c1eea1705144dfb1d3dfc4daa46789e292a0d049df4081646281c",
+    "bytes": 2272369
   },
   "inputs": {
     "local_sha256": "f4a04e35ae5faf29c808d0f068278f8c97e7728971c8ee25a88b9bb5f9f9111c",
     "custom_sha256": "704f10d24a2737c7ab6f206667e45e67061843e9c1971bac83639c0f4d45b2af"
   },
   "rules": {
-    "upstream": 58021,
+    "upstream": 58149,
     "custom": 107,
     "removed": 7,
-    "merged": 58121,
+    "merged": 58249,
     "udp_protection": 6,
     "ios_only": 20,
     "ios_services": 10
   },
   "output": {
     "filename": "sr_ios_adblock.conf",
-    "sha256": "8e1060c140943c6f5beeca0be077564ca0e42462d0d3d679584777c0ba896f35",
-    "bytes": 2276313
+    "sha256": "dc5d17d84d8cc64590b497fb727db8632294e13c4233e9f7bbc878a4a9d6e89a",
+    "bytes": 2278213
   },
   "validation": "bounded static checks only; iOS verification required",
   "shared_output": {
     "filename": "sr_ios_adblock.conf",
-    "sha256": "266295baa6644336fd1f57de2ef9ea6f67c5d90d16adc3e299eb57c33391d25f",
-    "bytes": 2274209
+    "sha256": "08429b3c9e615a6d73e8ba15482deee1fbf5ece2496ffb1be60a9dbf340f13a9",
+    "bytes": 2276109
   },
   "shared_rules": {
-    "upstream": 58021,
+    "upstream": 58149,
     "custom": 71,
     "removed": 7,
-    "merged": 58085
+    "merged": 58213
   },
   "ios_only": {
     "source": "Rules/iOS-only.list",
