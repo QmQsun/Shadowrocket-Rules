@@ -3,10 +3,10 @@
   "sources": {
     "gfwlist": {
       "repository": "gfwlist/gfwlist",
-      "commit": "5916fc6c4f7e6766908e6463495fadd3f3ade2c1",
-      "committed_at": "2026-12-11T10:07:42Z",
-      "url": "https://raw.githubusercontent.com/gfwlist/gfwlist/5916fc6c4f7e6766908e6463495fadd3f3ade2c1/gfwlist.txt",
-      "sha256": "5dc3df9e7102e5da6d77e9dd67e63f3ddefa28527755bb70938c3894e1369845",
+      "commit": "a6a05373d52d1438605c48f715a0aa76a8701f22",
+      "committed_at": "2026-12-18T13:58:44Z",
+      "url": "https://raw.githubusercontent.com/gfwlist/gfwlist/a6a05373d52d1438605c48f715a0aa76a8701f22/gfwlist.txt",
+      "sha256": "185cab6210c216a776714197a22519d510d2769798f049eedea986739f228a19",
       "license": "LGPL-2.1"
     },
     "google_domains": {
@@ -30,9 +30,9 @@
     "reviewed_on": "2026-11-23"
   },
   "gfwlist_conversion": {
-    "source_rules": 4470,
-    "direct_rules": 32,
-    "proxy_rules": 4432,
+    "source_rules": 4473,
+    "direct_rules": 31,
+    "proxy_rules": 4436,
     "host_scope_expansions": [
       "|http://www.dmm.com/netgame",
       "||addons.mozilla.org/*-*/firefox/addon/ublock-origin/*",
@@ -53,11 +53,11 @@
     ]
   },
   "google_country_rules": 187,
-  "rule_count": 5064,
+  "rule_count": 5067,
   "output": {
     "filename": "sr_ios_travel.conf",
-    "sha256": "2518f71d5194da9ef561689259715e309fecf12337ab1de21ebe2246ee5d922b",
-    "bytes": 187335
+    "sha256": "d8fcea51d8499c558f6e5c7453d6f9b1757629fbdd76c5ab26adbe9c70d31529",
+    "bytes": 187433
   },
   "validation": "bounded static checks; native iOS import and device routing not verified"
 }
