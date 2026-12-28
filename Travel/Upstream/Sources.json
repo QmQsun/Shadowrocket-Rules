@@ -1,10 +1,10 @@
 {
   "gfwlist": {
     "repository": "gfwlist/gfwlist",
-    "commit": "a6a05373d52d1438605c48f715a0aa76a8701f22",
-    "committed_at": "2026-12-18T13:58:44Z",
-    "url": "https://raw.githubusercontent.com/gfwlist/gfwlist/a6a05373d52d1438605c48f715a0aa76a8701f22/gfwlist.txt",
-    "sha256": "185cab6210c216a776714197a22519d510d2769798f049eedea986739f228a19",
+    "commit": "5655e711d6ee48678d03e12865d22b0d8c908e2f",
+    "committed_at": "2026-12-26T16:28:20Z",
+    "url": "https://raw.githubusercontent.com/gfwlist/gfwlist/5655e711d6ee48678d03e12865d22b0d8c908e2f/gfwlist.txt",
+    "sha256": "d3702118672a2e19181d9342c75b48c10dda1f6b0c94ffa41ffbb9af71132950",
     "license": "LGPL-2.1"
   },
   "google_domains": {
